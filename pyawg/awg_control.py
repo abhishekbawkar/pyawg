@@ -33,12 +33,16 @@ def awg_control(ip_address: str) -> Union [RigolDG1000Z, SiglentSDG1000X]:
             awg = awg_control("192.168.1.100")
     """
     try:
-        # Create a generic AWG instance to identify the device
         temp_awg = vxi11.Instrument(ip_address)
-        manufacturer, model, serial_number, fw_version = (
-            temp_awg.ask("*IDN?").strip().split(",")
-        )
-        temp_awg.close()  # Close the temporary connection
+        try:
+            identification = temp_awg.ask("*IDN?")
+        finally:
+            temp_awg.close()
+
+        identity = identification.strip().split(",")
+        if len(identity) != 4 or not identity[1]:
+            raise ValueError(f"Invalid AWG identification response: {identification!r}")
+        manufacturer, model, serial_number, fw_version = identity
 
         if re.match("^(DG10[36]2Z)$", model):
             return RigolDG1000Z(ip_address)

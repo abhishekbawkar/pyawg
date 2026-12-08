@@ -5,10 +5,12 @@ A simple (unofficial) python library to control some functions of Arbitrary Wave
 Currently following function generators are supported. Volunteers are welcome to extend it to support other models keeping the basic functions same.
 
 ## Siglent
-- [Siglent SDG1000X Series Arbitrary Waveform Generator](https://www.siglenteu.com/download/8715/?tmstv=1740404771) 
+- [Siglent SDG1000X Series Arbitrary Waveform Generator](https://www.siglenteu.com/download/8715/?tmstv=1740404771)
   - SDG1032X
-  - SDG1032X Plus
   - SDG1062X
+
+- [Siglent SDG1000X Plus Series Arbitrary Waveform Generator](https://www.siglenteu.com/download/19375/?tmstv=1796678893)
+  - SDG1032X Plus
   - SDG1062X Plus
 
 ## Rigol
@@ -27,6 +29,25 @@ Installation of the library is very simple via `pip` command as shown below.
 ```python
 >>> pip install pyawg
 ```
+
+## Typed commands and offline tests
+
+The Rigol and Siglent command registries in `pyawg/brands/` define the typed method signatures, SCPI commands, and any required validation or value conversion. Generated methods use the shared `AWG.query()` and `AWG.write()` transport methods rather than duplicating per-command I/O implementations. Hatchling generates the brand-specific method modules from these registries while building the package; the generated modules are included in wheels, so no generator runs after installation. To regenerate them in a checkout, run:
+
+```shell
+python tools/generate_commands.py
+```
+
+**Note:** Add new methods that send SCPI commands to an instrument only to the appropriate command registry in `pyawg/brands/`. Do not edit the generated `pyawg/_generated/<brand>_commands.py` files directly; regenerate them with the command above.
+
+The test suite uses a fake VXI-11 instrument and does not require an AWG. Install the test extra and run it with:
+
+```shell
+python -m pip install -e ".[test]"
+python -m pytest
+```
+
+GitHub Actions runs the offline tests across supported Python versions and builds the distribution. A release tag (`v*`) builds the wheel and source distribution, publishes to PyPI using trusted publishing, and attaches both files to the GitHub Release. Configure PyPI's trusted publisher for this repository and the `release.yml` workflow before creating a release tag.
 
 ## Functions
 

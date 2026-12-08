@@ -1,3 +1,21 @@
+[project]
+name = "pyawg"
+version = "0.8.0.0"
+description = "Simple python library to control Arbitrary Waveform Generators from various manufacturers."
+authors = [{name = "Abhishek Bawkar", email = "abhishekbawkar@gmail.com"}]
+readme = "README.md"
+license = "GPL-3.0-or-later"
+requires-python = ">=3.8, <4.0"
+dependencies = ["python-vxi11>=0.9,<1.0"]
+
+[project.urls]
+Homepage = "https://github.com/abhishekbawkar/pyawg"
+Repository = "https://github.com/abhishekbawkar/pyawg"
+Documentation = "https://github.com/abhishekbawkar/pyawg/blob/master/README.md"
+
+[project.optional-dependencies]
+test = ["pytest>=8.3.4,<9"]
+
 [tool.poetry]
 name = "pyawg"
 version = "0.8.0.0"
@@ -7,6 +25,7 @@ readme = "README.md"
 homepage = "https://github.com/abhishekbawkar/pyawg"
 repository = "https://github.com/abhishekbawkar/pyawg"
 documentation = "https://github.com/abhishekbawkar/pyawg/blob/master/README.md"
+include = ["pyawg/py.typed"]
 
 [tool.poetry.dependencies]
 python = ">=3.8, <4.0"
@@ -16,6 +35,15 @@ python-vxi11 = "^0.9"
 [tool.poetry.group.test.dependencies]
 pytest = "^8.3.4"
 
+[tool.hatch.build.targets.wheel]
+packages = ["pyawg"]
+
+[tool.hatch.build.targets.sdist]
+include = ["pyawg/**", "tools/**", "README.md", "LICENSE", "pyproject.toml"]
+
+[tool.hatch.build.hooks.custom]
+path = "tools/hatch_build.py"
+
 [build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+requires = ["hatchling>=1.26,<2.0"]
+build-backend = "hatchling.build"
